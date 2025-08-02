@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 피부, 오늘 누구랑 더 잘 맞을까? - 피부 궁합 테스트</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #f0f0f0;
+            margin: 20px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .question {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .question.active {
+            display: block;
+        }
+
+        .question h2 {
+            font-size: 20px;
+            margin-bottom: 25px;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid transparent;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .option.suncare {
+            border-color: #ffd700;
+            background: linear-gradient(135deg, #fff9e6, #fffacd);
+        }
+
+        .option.toner {
+            border-color: #98fb98;
+            background: linear-gradient(135deg, #f0fff0, #e6ffe6);
+        }
+
+        .option-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .emoji {
+            font-size: 24px;
+        }
+
+        .start-screen, .result-screen {
+            text-align: center;
+        }
+
+        .start-screen h2 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .start-screen p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .result-screen {
+            display: none;
+        }
+
+        .result-screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .result-product {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .product-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .suncare-result .product-name {
+            color: #ff8c00;
+        }
+
+        .toner-result .product-name {
+            color: #32cd32;
+        }
+
+        .balanced-result .product-name {
+            color: #9370db;
+        }
+
+        .features {
+            list-style: none;
+            margin: 15px 0;
+        }
+
+        .features li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .features li::before {
+            content: "✓";
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        .cta {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .share-btn {
+            padding: 10px 20px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .share-btn:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        .starbucks-result {
+            background: linear-gradient(135deg, #f0fff0, #e6ffe6);
+        }
+
+        .winner-animation {
+            font-size: 60px;
+            animation: bounce 1s infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .popup-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #ff4757;
+            color: white;
+            font-size: 12px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎁 무료 체험 + 경품 이벤트! 🎁</h1>
+            <p>5문항 퀴즈만 풀면<br>✨ 맞춤 제품 무료 체험 + 스타벅스 상품권 추첨! ✨</p>
+            <div class="popup-badge">현대백화점 팝업</div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="content">
+            <!-- 시작 화면 -->
+            <div class="start-screen" id="startScreen">
+                <div style="background: linear-gradient(135deg, #ff6b6b, #ee5a52); color: white; padding: 20px; border-radius: 15px; margin-bottom: 25px; position: relative;">
+                    <div style="font-size: 24px; font-weight: 700; margin-bottom: 10px;">🎊 지금 참여하면 100% 혜택! 🎊</div>
+                    <div style="font-size: 16px; line-height: 1.4;">
+                        ✅ <strong>전원</strong> 맞춤 제품 무료 체험 샘플<br>
+                        ✅ <strong>10명 중 1명</strong> 스타벅스 상품권 5천원<br>
+                        ✅ <strong>구매 시</strong> 팝업 한정 스페셜 키트
+                    </div>
+                    <div style="position: absolute; top: -5px; right: -5px; background: #ffd700; color: #333; font-size: 12px; padding: 5px 8px; border-radius: 10px; font-weight: 600; animation: bounce 2s infinite;">FREE!</div>
+                </div>
+                
+                <h2>🔥 단 5문항으로 내 피부 타입 정확 진단! 🔥</h2>
+                <p>
+                    <strong>프란츠 선파드 vs 멜리시카 토너</strong><br>
+                    어떤 제품이 나에게 더 맞을까요?<br><br>
+                    <span style="color: #ff6b6b; font-weight: 600;">⏰ 1분이면 끝! 지금 바로 참여하세요!</span>
+                </p>
+                <button class="btn" onclick="startQuiz()" style="font-size: 18px; padding: 18px 35px;">🎁 무료 체험 받기 + 경품 응모 🎁</button>
+            </div>
+
+            <!-- 질문들 -->
+            <div class="question" id="q1">
+                <h2>Q1. 거울을 봤을 때 내 얼굴에서 가장 신경 쓰이는 건?</h2>
+                <div class="options">
+                    <div class="option toner" onclick="selectAnswer(1, 'toner')">
+                        <div class="option-text">
+                            <span class="emoji">🔴</span>
+                            홍조나 빨간 기가 올라와 보여요
+                        </div>
+                    </div>
+                    <div class="option toner" onclick="selectAnswer(1, 'toner')">
+                        <div class="option-text">
+                            <span class="emoji">🌾</span>
+                            좁쌀여드름이나 모공이 눈에 띄어요
+                        </div>
+                    </div>
+                    <div class="option suncare" onclick="selectAnswer(1, 'suncare')">
+                        <div class="option-text">
+                            <span class="emoji">😓</span>
+                            칙칙하고 생기 없어 보여요
+                        </div>
+                    </div>
+                    <div class="option suncare" onclick="selectAnswer(1, 'suncare')">
+                        <div class="option-text">
+                            <span class="emoji">🌫️</span>
+                            피부톤이 고르지 않고 어두워 보여요
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question" id="q2">
+                <h2>Q2. 평소 내 피부 상태는 어떤가요?</h2>
+                <div class="options">
+                    <div class="option toner" onclick="selectAnswer(2, 'toner')">
+                        <div class="option-text">
+                            <span class="emoji">😳</span>
+                            자주 예민해지고 따가워요
+                        </div>
+                    </div>
+                    <div class="option toner" onclick="selectAnswer(2, 'toner')">
+                        <div class="option-text">
+                            <span class="emoji">🥵</span>
+                            열감이 있고 트러블이 잘 생겨요
+                        </div>
+                    </div>
+                    <div class="option suncare" onclick="selectAnswer(2, 'suncare')">
+                        <div class="option-text">
+                            <span class="emoji">🌞</span>
+                            햇빛에 타기 쉽고 건조해요
+                        </div>
+                    </div>
+                    <div class="option suncare" onclick="selectAnswer(2, 'suncare')">
+                        <div class="option-text">
+                            <span class="emoji">✨</span>
+                            괜찮지만 더 화사하게 만들고 싶어요
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question" id="q3">
+                <h2>Q3. 화장품을 고를 때 가장 중요하게 생각하는 건?</h2>
+                <div class="options">
+                    <div class="option suncare" onclick="selectAnswer(3, 'suncare')">
+                        <div class="option-text">
+                            <span class="emoji">💄</span>
+                            휴대하기 편하고 예쁜 디자인
+                        </div>
+                    </div>
+                    <div class="option suncare" onclick="selectAnswer(3, 'suncare')">
+                        <div class="option-text">
+                            <span class="emoji">🌟</span>
+                            즉시 광채나는 효과
+                        </div>
+                    </div>
+                    <div class="option toner" onclick="selectAnswer(3, 'toner')">
+                        <div class="option-text">
+                            <span class="emoji">💧</span>
+                            확실한 진정 효과와 기능성
+                        </div>
+                    </div>
+                    <div class="option toner" onclick="selectAnswer(3, 'toner')">
+                        <div class="option-text">
+                            <span class="emoji">🤍</span>
+                            트러블 없는 깨끗한 피부
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question" id="q4">
+                <h2>Q4. 외출할 때 가장 걱정되는 순간은?</h2>
+                <div class="options">
+                    <div class="option suncare" onclick="selectAnswer(4, 'suncare')">
+                        <div class="option-text">
+                            <span class="emoji">☀️</span>
+                            강한 햇빛 아래 있을 때
+                        </div>
+                    </div>
+                    <div class="option suncare" onclick="selectAnswer(4, 'suncare')">
+                        <div class="option-text">
+                            <span class="emoji">📸</span>
+                            사진 찍을 때 얼굴이 어둡게 나올까봐
+                        </div>
+                    </div>
+                    <div class="option toner" onclick="selectAnswer(4, 'toner')">
+                        <div class="option-text">
+                            <span class="emoji">🔥</span>
+                            얼굴이 빨갛게 달아오를 때
+                        </div>
+                    </div>
+                    <div class="option toner" onclick="selectAnswer(4, 'toner')">
+                        <div class="option-text">
+                            <span class="emoji">😰</span>
+                            트러블이 더 심해질까봐
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question" id="q5">
+                <h2>Q5. 이상적인 나의 피부 루틴은?</h2>
+                <div class="options">
+                    <div class="option suncare" onclick="selectAnswer(5, 'suncare')">
+                        <div class="option-text">
+                            <span class="emoji">💫</span>
+                            아침에 발라두면 하루종일 화사한 제품
+                        </div>
+                    </div>
+                    <div class="option suncare" onclick="selectAnswer(5, 'suncare')">
+                        <div class="option-text">
+                            <span class="emoji">👛</span>
+                            가방에 넣고 다니며 언제든 터치업
+                        </div>
+                    </div>
+                    <div class="option toner" onclick="selectAnswer(5, 'toner')">
+                        <div class="option-text">
+                            <span class="emoji">🌿</span>
+                            매일 꾸준히 진정 케어하는 홈케어
+                        </div>
+                    </div>
+                    <div class="option toner" onclick="selectAnswer(5, 'toner')">
+                        <div class="option-text">
+                            <span class="emoji">🧴</span>
+                            문제 해결에 집중한 전문 케어 제품
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 결과 화면 -->
+            <div class="result-screen suncare-result" id="suncareResult">
+                <h2 class="result-title">🌞 당신의 피부에는 지금, 프란츠 '선파드'가 필요해요!</h2>
+                <div class="result-product">
+                    <div class="product-name">☀️ Franz Sunpad</div>
+                    <ul class="features">
+                        <li>에어파드처럼 휴대하기 편한 컴팩트 디자인</li>
+                        <li>투명하게 발리는 톤업 자외선 차단</li>
+                        <li>프란츠만의 '파드 테크'로 광채 방어막까지!</li>
+                        <li>예쁜 디자인으로 가방에서 꺼내기만 해도 기분 UP!</li>
+                    </ul>
+                    <div class="cta">
+                        🎁 지금 뷰티 크루에게 이 화면 보여주시면<br>
+                        <strong>무료 체험 샘플 + 휴대용 디자인 체험!</strong>
+                    </div>
+                </div>
+                <div class="share-buttons">
+                    <button class="share-btn" onclick="shareResult('suncare')">📱 결과 공유하기</button>
+                    <button class="share-btn" onclick="restartQuiz()">🔄 다시 하기</button>
+                </div>
+            </div>
+
+            <div class="result-screen toner-result" id="tonerResult">
+                <h2 class="result-title">🌿 당신의 피부엔 지금, 멜리시카 '진정 토너'가 딱!</h2>
+                <div class="result-product">
+                    <div class="product-name">💧 Melissica Toner</div>
+                    <ul class="features">
+                        <li>홍조 완화에 탁월한 진정 효과</li>
+                        <li>좁쌀여드름과 트러블 케어 전문</li>
+                        <li>모공 케어로 매끄러운 피부결 완성</li>
+                        <li>병풀+시카 성분으로 민감 피부도 안심</li>
+                    </ul>
+                    <div class="cta">
+                        🎁 지금 뷰티 크루에게 이 화면 보여주시면<br>
+                        <strong>무료 진정 케어 체험 + 홍조&모공 테스트!</strong>
+                    </div>
+                </div>
+                <div class="share-buttons">
+                    <button class="share-btn" onclick="shareResult('toner')">📱 결과 공유하기</button>
+                    <button class="share-btn" onclick="restartQuiz()">🔄 다시 하기</button>
+                </div>
+            </div>
+
+            <div class="result-screen balanced-result" id="balancedResult">
+                <h2 class="result-title">💧 글로우도, 진정도 필요한 당신!</h2>
+                <div class="result-product">
+                    <div class="product-name">✨ 투 스텝 루틴을 추천해요</div>
+                    <ul class="features">
+                        <li>① 멜리시카 토너로 홍조 진정 & 모공 케어</li>
+                        <li>② 프란츠 선파드로 휴대용 광채 터치업</li>
+                        <li>홈케어 + 외출 터치업 완벽 조합</li>
+                        <li>예쁜 디자인 + 확실한 효과 모두 GET!</li>
+                    </ul>
+                    <div class="cta">
+                        🎁 지금 뷰티 크루에게 이 화면 보여주시면<br>
+                        <strong>Perfect Glow Kit 무료 체험 + 스페셜 혜택!</strong>
+                    </div>
+                </div>
+                <div class="share-buttons">
+                    <button class="share-btn" onclick="shareResult('balanced')">📱 결과 공유하기</button>
+                    <button class="share-btn" onclick="restartQuiz()">🔄 다시 하기</button>
+                </div>
+            </div>
+
+            <!-- 스타벅스 상품권 당첨 결과 -->
+            <div class="result-screen starbucks-result" id="starbucksResult">
+                <div class="winner-animation">🎉</div>
+                <h2 class="result-title" style="color: #00704A;">🎊 축하합니다! 🎊</h2>
+                <div class="result-product" style="background: linear-gradient(135deg, #00704A, #228B22); color: white; position: relative; overflow: hidden;">
+                    <div class="starbucks-logo" style="font-size: 48px; margin-bottom: 15px;">☕</div>
+                    <div class="product-name" style="color: white; font-size: 24px;">🎁 스타벅스 상품권 당첨! 🎁</div>
+                    <div style="background: rgba(255,255,255,0.2); border-radius: 10px; padding: 20px; margin: 20px 0;">
+                        <p style="font-size: 18px; font-weight: 600; margin-bottom: 10px;">💰 5천원 상품권</p>
+                        <p style="font-size: 14px; opacity: 0.9;">현대백화점 팝업 스토어 뷰티 크루에게<br>이 화면을 보여주세요!</p>
+                    </div>
+                    <div class="sparkles" style="position: absolute; top: 10px; right: 10px; font-size: 20px; animation: sparkle 2s infinite;">✨</div>
+                    <div class="sparkles" style="position: absolute; bottom: 10px; left: 10px; font-size: 16px; animation: sparkle 2s infinite 0.5s;">⭐</div>
+                </div>
+                <div style="background: #f8f9fa; border-radius: 15px; padding: 20px; margin: 20px 0; border: 2px dashed #00704A;">
+                    <p style="color: #333; font-weight: 600; margin-bottom: 10px;">🎁 당첨자 전용 특별 혜택!</p>
+                    <p style="color: #666; font-size: 14px; line-height: 1.5;"><strong>상품권 + 프란츠&멜리시카 풀세트 체험<br>+ 팝업 한정 굿즈까지 무료!</strong></p>
+                </div>
+                <div class="share-buttons">
+                    <button class="share-btn" onclick="shareResult('starbucks')" style="background: #00704A; color: white; border: none;">📱 당첨 인증하기</button>
+                    <button class="share-btn" onclick="restartQuiz()">🔄 다시 도전하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 0;
+        let suncareScore = 0;
+        let tonerScore = 0;
+        const totalQuestions = 5;
+
+        function startQuiz() {
+            document.getElementById('startScreen').style.display = 'none';
+            currentQuestion = 1;
+            showQuestion(1);
+            updateProgress();
+        }
+
+        function showQuestion(questionNum) {
+            // 모든 질문 숨기기
+            document.querySelectorAll('.question').forEach(q => {
+                q.classList.remove('active');
+            });
+            
+            // 현재 질문 보이기
+            document.getElementById('q' + questionNum).classList.add('active');
+        }
+
+        function selectAnswer(questionNum, type) {
+            // 점수 계산
+            if (type === 'suncare') {
+                suncareScore++;
+            } else {
+                tonerScore++;
+            }
+
+            // 선택된 옵션 강조
+            const question = document.getElementById('q' + questionNum);
+            const options = question.querySelectorAll('.option');
+            options.forEach(option => {
+                option.style.opacity = '0.5';
+            });
+            
+            event.target.closest('.option').style.opacity = '1';
+            event.target.closest('.option').style.transform = 'scale(1.02)';
+
+            // 다음 질문으로 이동 (약간의 딜레이)
+            setTimeout(() => {
+                if (questionNum < totalQuestions) {
+                    currentQuestion = questionNum + 1;
+                    showQuestion(currentQuestion);
+                    updateProgress();
+                } else {
+                    showResult();
+                }
+            }, 800);
+        }
+
+        function updateProgress() {
+            const progress = (currentQuestion / totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showResult() {
+            // 모든 질문 숨기기
+            document.querySelectorAll('.question').forEach(q => {
+                q.classList.remove('active');
+            });
+
+            // 스타벅스 상품권 당첨 확률 체크 (10% 확률)
+            const isStarbucksWinner = Math.random() < 0.1;
+            
+            if (isStarbucksWinner) {
+                // 스타벅스 상품권 당첨!
+                document.getElementById('starbucksResult').classList.add('active');
+            } else {
+                // 기존 결과 계산 및 표시
+                let resultType;
+                if (suncareScore > tonerScore) {
+                    resultType = 'suncare';
+                } else if (tonerScore > suncareScore) {
+                    resultType = 'toner';
+                } else {
+                    resultType = 'balanced';
+                }
+
+                // 해당 결과 화면 표시
+                document.getElementById(resultType + 'Result').classList.add('active');
+            }
+            
+            // 진행률 100%로 설정
+            document.getElementById('progressFill').style.width = '100%';
+        }
+
+        function shareResult(type) {
+            const messages = {
+                suncare: '나의 피부 궁합템은 프란츠 선파드! ☀️ 에어팟처럼 휴대하기 편한 광채 선케어 💄✨ #프란츠선파드 #휴대용선케어 #현대백화점팝업',
+                toner: '나의 피부 궁합템은 멜리시카 토너! 🌿 홍조&좁쌀여드름&모공케어 올인원 💧🤍 #멜리시카토너 #홍조케어 #현대백화점팝업',
+                balanced: '나는 휴대용 광채도 홍조 진정도 모두 필요한 욕심쟁이! ✨🌿 Perfect Glow Kit 추천받았어요 💄💧 #프란츠선파드 #멜리시카토너 #현대백화점팝업',
+                starbucks: '🎉 대박! 피부 궁합 테스트하다가 스타벅스 상품권 당첨됐어요! ☕🎁 현대백화점 팝업에서 퀴즈 참여하면 이런 횡재가! #스타벅스당첨 #현대백화점팝업 #럭키데이'
+            };
+
+            const message = messages[type];
+            
+            // 실제 SNS 공유 기능 (간단한 텍스트 복사)
+            if (navigator.share) {
+                navigator.share({
+                    title: '피부 궁합 테스트 결과',
+                    text: message,
+                    url: window.location.href
+                });
+            } else {
+                // 복사 기능
+                navigator.clipboard.writeText(message).then(() => {
+                    alert('결과가 복사되었습니다! SNS에 붙여넣기 해주세요 📱');
+                });
+            }
+        }
+
+        function restartQuiz() {
+            // 점수 초기화
+            suncareScore = 0;
+            tonerScore = 0;
+            currentQuestion = 0;
+
+            // 모든 화면 숨기기
+            document.querySelectorAll('.question, .result-screen').forEach(element => {
+                element.classList.remove('active');
+                element.style.display = 'none';
+            });
+
+            // 옵션 스타일 초기화
+            document.querySelectorAll('.option').forEach(option => {
+                option.style.opacity = '1';
+                option.style.transform = 'none';
+            });
+
+            // 시작 화면 표시
+            document.getElementById('startScreen').style.display = 'block';
+            
+            // 진행률 초기화
+            document.getElementById('progressFill').style.width = '0%';
+        }
+
+        // 페이지 로드시 애니메이션
+        window.addEventListener('load', () => {
+            document.querySelector('.container').style.animation = 'fadeIn 0.8s ease';
+        });
+    </script>
+</body>
+</html>
